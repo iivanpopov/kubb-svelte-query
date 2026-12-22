@@ -1,0 +1,11 @@
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vitest@*: 5.1.2
+
+allowBuilds:
+  lefthook: true
+
+minimumReleaseAgeExclude:
+  - '@kubb/plugin-client@6.9.2'
+  - '@kubb/plugin-fetch@6.9.2'
+  - '@kubb/plugin-ts@6.0.15'

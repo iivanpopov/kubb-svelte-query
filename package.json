@@ -1,0 +1,81 @@
+{
+  "name": "@iivanpopov/kubb-svelte-query",
+  "version": "0.1.0",
+  "description": "Kubb v5 plugin for generating @tanstack/svelte-query v6 options, keys, and Svelte 5 runes hooks",
+  "keywords": [
+    "codegen",
+    "kubb",
+    "kubb-plugin",
+    "openapi",
+    "svelte",
+    "svelte-query",
+    "tanstack-query"
+  ],
+  "license": "ISC",
+  "author": "Ivan Popov <iivanpopov@proton.me>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iivanpopov/kubb-svelte-query.git"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "fmt": "vp fmt",
+    "lint": "vp lint",
+    "check": "vp check",
+    "test": "vp test run",
+    "test:watch": "vp test watch",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build",
+    "prepare": "lefthook install --reset-hooks-path"
+  },
+  "dependencies": {
+    "@kubb/ast": "^5.42.0",
+    "@kubb/kit": "^5.42.0",
+    "@kubb/plugin-ts": "^6.0.15",
+    "@kubb/renderer-jsx": "^5.42.0"
+  },
+  "devDependencies": {
+    "@kubb/adapter-oas": "^5.42.0",
+    "@kubb/plugin-client": "^6.9.2",
+    "@kubb/plugin-fetch": "^6.9.2",
+    "@tanstack/svelte-query": "^6.4.7",
+    "@types/node": "^26.6.12",
+    "kubb": "^5.42.0",
+    "lefthook": "^2.3.3",
+    "svelte": "^5.57.3",
+    "typescript": "^7.1.2",
+    "vite-plus": "^1.11.1"
+  },
+  "peerDependencies": {
+    "@tanstack/svelte-query": "^6.0.0",
+    "kubb": ">=5.19.0",
+    "svelte": "^5.25.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/svelte-query": {
+      "optional": true
+    },
+    "kubb": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@11.20.0"
+}

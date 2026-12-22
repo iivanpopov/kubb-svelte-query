@@ -1,0 +1,22 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: fmt
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,md,mdx,yaml,yml}'
+      run: vp fmt --write {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'
+      run: vp lint --fix {staged_files}
+      stage_fixed: true
+
+prepare-commit-msg:
+  commands:
+    prepare:
+      run: vpx ./scripts/prepare-commit-msg.ts {1}
+
+commit-msg:
+  commands:
+    lint:
+      run: vpx ./scripts/lint-commit-msg.ts {1}
