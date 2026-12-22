@@ -25,6 +25,12 @@ importers:
         specifier: ^5.42.0
         version: 5.42.0(@kubb/ast@5.42.0)
     devDependencies:
+      '@iivanpopov/lefthook':
+        specifier: ^0.1.0
+        version: 0.1.0(lefthook@2.3.3)
+      '@iivanpopov/oxfmt':
+        specifier: ^0.1.0
+        version: 0.1.0(oxfmt@0.83.0(svelte@5.63.0)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
       '@kubb/adapter-oas':
         specifier: ^5.42.0
         version: 5.42.0(@scalar/openapi-types@0.9.10)
@@ -98,6 +104,26 @@ packages:
   '@humanwhocodes/momoa@2.0.4':
     resolution: {integrity: sha512-RE815I4arJFtt+FVeU1Tgp9/Xvecacji8w/V6XtXsWWH/wz/eNkNbhb+ny/+PlVZjV0rxQpRSQKNKE3lcktHEA==}
     engines: {node: '>=10.10.0'}
+
+  '@iivanpopov/lefthook@0.1.0':
+    resolution: {integrity: sha512-1kBJp9QiGG85Oa6LnL27ZeE88PgPS75GTS7DtGKVyBgmhseQgpzHEYAoH4KooG4r+IxiC4VX/uxozk4PZeQqLg==}
+    hasBin: true
+    peerDependencies:
+      lefthook: '>=2.0.0'
+    peerDependenciesMeta:
+      lefthook:
+        optional: true
+
+  '@iivanpopov/oxfmt@0.1.0':
+    resolution: {integrity: sha512-1m3LY3XVRJezU+WkRFY8zmdDYeW5ndMUE4egakZ1reHkTpFg85o86L8G2wfx9RSRrAyH1ndg6S5MqOmhY52mAQ==}
+    peerDependencies:
+      oxfmt: '>=0.70.0'
+      vite-plus: '>=1.0.0'
+    peerDependenciesMeta:
+      oxfmt:
+        optional: true
+      vite-plus:
+        optional: true
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1694,6 +1720,15 @@ snapshots:
   '@gunshi/plugin@0.37.3': {}
 
   '@humanwhocodes/momoa@2.0.4': {}
+
+  '@iivanpopov/lefthook@0.1.0(lefthook@2.3.3)':
+    optionalDependencies:
+      lefthook: 2.3.3
+
+  '@iivanpopov/oxfmt@0.1.0(oxfmt@0.83.0(svelte@5.63.0)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))':
+    optionalDependencies:
+      oxfmt: 0.83.0(svelte@5.63.0)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
+      vite-plus: 1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

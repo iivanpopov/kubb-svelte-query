@@ -20,5 +20,5 @@
       "@internals/utils": ["./src/internals/utils/src/index.ts"]
     }
   },
-  "include": ["src/**/*", "scripts/**/*", "vite.config.ts"]
+  "include": ["src/**/*", "vite.config.ts"]
 }

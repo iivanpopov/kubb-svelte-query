@@ -50,6 +50,8 @@
     "@kubb/renderer-jsx": "^5.42.0"
   },
   "devDependencies": {
+    "@iivanpopov/lefthook": "^0.1.0",
+    "@iivanpopov/oxfmt": "^0.1.0",
     "@kubb/adapter-oas": "^5.42.0",
     "@kubb/plugin-client": "^6.9.2",
     "@kubb/plugin-fetch": "^6.9.2",

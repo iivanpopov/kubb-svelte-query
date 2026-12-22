@@ -1,18 +1,17 @@
-import type { ast } from '@internals/ast'
-import type { CallReturnTypeProps } from '@internals/tanstack-query'
-import type { FunctionParametersNode, ResolverTs } from '@kubb/plugin-ts'
-import type { KubbReactNode } from '@kubb/renderer-jsx'
-
-import { buildRequestConfigType } from '@internals/shared'
+import type { ast } from "@internals/ast"
+import type { CallReturnTypeProps } from "@internals/tanstack-query"
+import type { FunctionParametersNode, ResolverTs } from "@kubb/plugin-ts"
+import type { KubbReactNode } from "@kubb/renderer-jsx"
+import { buildRequestConfigType } from "@internals/shared"
 import {
   buildCallResultBody,
   buildGroupedRequestParam,
   buildClientCall,
   resolveMutationRequestType,
-} from '@internals/tanstack-query'
-import { buildResponseTypes } from '@internals/tanstack-query'
-import { createFunctionParameter, createFunctionParameters, functionPrinter } from '@kubb/plugin-ts'
-import { Function } from '@kubb/renderer-jsx'
+} from "@internals/tanstack-query"
+import { buildResponseTypes } from "@internals/tanstack-query"
+import { createFunctionParameter, createFunctionParameters, functionPrinter } from "@kubb/plugin-ts"
+import { Function } from "@kubb/renderer-jsx"
 
 export type MutationOptionsProps = {
   name: string
@@ -22,16 +21,16 @@ export type MutationOptionsProps = {
   tsResolver: ResolverTs
 } & CallReturnTypeProps
 
-const declarationPrinter = functionPrinter({ mode: 'declaration' })
-const callPrinter = functionPrinter({ mode: 'call' })
+const declarationPrinter = functionPrinter({ mode: "declaration" })
+const callPrinter = functionPrinter({ mode: "call" })
 
 export function buildMutationConfigParamsNode(node: ast.OperationNode): FunctionParametersNode {
   return createFunctionParameters({
     params: [
       createFunctionParameter({
-        name: 'config',
+        name: "config",
         type: buildRequestConfigType(node),
-        default: '{}',
+        default: "{}",
       }),
     ],
   })
@@ -50,7 +49,7 @@ export function MutationOptions({
   const { TData, TError } = buildResponseTypes(node, tsResolver, { returnType, typedHeaders })
 
   const configParamsNode = buildMutationConfigParamsNode(node)
-  const paramsSignature = declarationPrinter.print(configParamsNode) ?? ''
+  const paramsSignature = declarationPrinter.print(configParamsNode) ?? ""
 
   const groupedParam = buildGroupedRequestParam(node, {
     resolver: tsResolver,
@@ -60,7 +59,7 @@ export function MutationOptions({
 
   const groupedParamsNode = createFunctionParameters({ params: groupedParam ? [groupedParam] : [] })
   const TRequest = resolveMutationRequestType(node, tsResolver)
-  const argBindingStr = hasMutationParams ? (callPrinter.print(groupedParamsNode) ?? '') : '_'
+  const argBindingStr = hasMutationParams ? (callPrinter.print(groupedParamsNode) ?? "") : "_"
   const mutationFnBody = buildCallResultBody(
     buildClientCall(node, { clientName, signal: false, withContentType: true }),
     {
@@ -70,7 +69,7 @@ export function MutationOptions({
   )
 
   return (
-    <Function name={name} export params={paramsSignature} generics={['TContext = unknown']}>
+    <Function name={name} export params={paramsSignature} generics={["TContext = unknown"]}>
       {`
       const mutationKey = ${mutationKeyName}()
       return mutationOptions<${TData}, ${TError}, ${TRequest}, TContext>({

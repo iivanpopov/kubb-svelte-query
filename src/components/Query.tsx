@@ -1,12 +1,11 @@
-import type { HookResultProps, InfiniteConfig } from '@internals/tanstack-query'
-import type { FunctionParameterNode, ResolverTs } from '@kubb/plugin-ts'
-import type { KubbReactNode } from '@kubb/renderer-jsx'
-
-import { ast } from '@internals/ast'
-import { buildClientOptionType, buildOperationComments, requestGroupOrder } from '@internals/shared'
-import { buildResponseTypes, resolvePageParamType } from '@internals/tanstack-query'
-import { createFunctionParameter, createFunctionParameters, functionPrinter } from '@kubb/plugin-ts'
-import { Function } from '@kubb/renderer-jsx'
+import type { HookResultProps, InfiniteConfig } from "@internals/tanstack-query"
+import type { FunctionParameterNode, ResolverTs } from "@kubb/plugin-ts"
+import type { KubbReactNode } from "@kubb/renderer-jsx"
+import { ast } from "@internals/ast"
+import { buildClientOptionType, buildOperationComments, requestGroupOrder } from "@internals/shared"
+import { buildResponseTypes, resolvePageParamType } from "@internals/tanstack-query"
+import { createFunctionParameter, createFunctionParameters, functionPrinter } from "@kubb/plugin-ts"
+import { Function } from "@kubb/renderer-jsx"
 
 export type QueryProps = {
   name: string
@@ -14,13 +13,11 @@ export type QueryProps = {
   queryKeyTypeName: string
   node: ast.OperationNode
   tsResolver: ResolverTs
-  /**
-   * Emits the `createInfiniteQuery` variant of the hook instead of `createQuery`.
-   */
-  infinite?: Pick<InfiniteConfig, 'initialPageParam' | 'queryParam'>
+  /** Emits the `createInfiniteQuery` variant of the hook instead of `createQuery`. */
+  infinite?: Pick<InfiniteConfig, "initialPageParam" | "queryParam">
 } & HookResultProps
 
-const declarationPrinter = functionPrinter({ mode: 'declaration' })
+const declarationPrinter = functionPrinter({ mode: "declaration" })
 
 function buildParamsAccessor(
   node: ast.OperationNode,
@@ -43,7 +40,7 @@ function buildParamsAccessor(
   return {
     isOptional,
     param: createFunctionParameter({
-      name: 'params',
+      name: "params",
       type: `Accessor<${optionsName}>`,
       optional: isOptional,
     }),
@@ -61,8 +58,8 @@ export function Query({
   typedHeaders,
 }: QueryProps): KubbReactNode {
   const { TData, TError } = buildResponseTypes(node, tsResolver, { returnType, typedHeaders })
-  const optionsName = infinite ? 'CreateInfiniteQueryOptions' : 'CreateQueryOptions'
-  const hookName = infinite ? 'createInfiniteQuery' : 'createQuery'
+  const optionsName = infinite ? "CreateInfiniteQueryOptions" : "CreateQueryOptions"
+  const hookName = infinite ? "createInfiniteQuery" : "createQuery"
 
   const pageParamType = infinite
     ? resolvePageParamType(node, {
@@ -81,20 +78,20 @@ export function Query({
     : [`TData = ${TData}`, `TQueryKey extends QueryKey = ${queryKeyTypeName}`]
 
   const optionsGenerics = infinite
-    ? [TData, TError, 'TData', 'TQueryKey', 'TPageParam']
-    : [TData, TError, 'TData', 'TQueryKey']
-  const observerOptionsType = `${optionsName}<${optionsGenerics.join(', ')}>`
+    ? [TData, TError, "TData", "TQueryKey", "TPageParam"]
+    : [TData, TError, "TData", "TQueryKey"]
+  const observerOptionsType = `${optionsName}<${optionsGenerics.join(", ")}>`
 
   const requestParam = buildParamsAccessor(node, tsResolver)
   const queryOptionsArgs = requestParam
-    ? `${requestParam.isOptional ? 'params?.()' : 'params()'}, config`
-    : 'config'
+    ? `${requestParam.isOptional ? "params?.()" : "params()"}, config`
+    : "config"
 
   const paramsNode = createFunctionParameters({
     params: [
       ...(requestParam ? [requestParam.param] : []),
       createFunctionParameter({
-        name: 'options',
+        name: "options",
         type: `Accessor<{
   query?: Partial<${observerOptionsType}>
   client?: ${buildClientOptionType()}
@@ -102,19 +99,19 @@ export function Query({
         optional: true,
       }),
       createFunctionParameter({
-        name: 'queryClient',
-        type: 'Accessor<QueryClient>',
+        name: "queryClient",
+        type: "Accessor<QueryClient>",
         optional: true,
       }),
     ],
   })
-  const paramsSignature = declarationPrinter.print(paramsNode) ?? ''
+  const paramsSignature = declarationPrinter.print(paramsNode) ?? ""
 
   return (
     <Function
       name={name}
       export
-      generics={generics.join(', ')}
+      generics={generics.join(", ")}
       params={paramsSignature}
       JSDoc={{ comments: buildOperationComments(node) }}
     >

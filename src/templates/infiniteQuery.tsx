@@ -1,7 +1,6 @@
-import type { TemplateContext } from '@kubb/kit'
-
-import { ast } from '@internals/ast'
-import { resolveClientOperation, resolveOperationTypes } from '@internals/client'
+import type { TemplateContext } from "@kubb/kit"
+import { ast } from "@internals/ast"
+import { resolveClientOperation, resolveOperationTypes } from "@internals/client"
 import {
   classifyOperation,
   getDefaultPageParamsWarning,
@@ -11,13 +10,12 @@ import {
   QueryKey,
   resolveHookFile,
   resolvePageParamType,
-} from '@internals/tanstack-query'
-import { defineTemplate } from '@kubb/kit'
-import { File } from '@kubb/renderer-jsx'
+} from "@internals/tanstack-query"
+import { defineTemplate } from "@kubb/kit"
+import { File } from "@kubb/renderer-jsx"
 
-import type { PluginSvelteQuery } from '../types'
-
-import { Query } from '../components/Query.tsx'
+import type { PluginSvelteQuery } from "../types"
+import { Query } from "../components/Query.tsx"
 
 function matchesInfiniteQuery(
   node: ast.OperationNode,
@@ -27,15 +25,15 @@ function matchesInfiniteQuery(
   const { query, mutation, infinite, hooks } = ctx.options
 
   const { isQuery, isMutation } = classifyOperation(node, { query, mutation })
-  const infiniteOptions = infinite && typeof infinite === 'object' ? infinite : null
+  const infiniteOptions = infinite && typeof infinite === "object" ? infinite : null
   if (!isQuery || isMutation || !infiniteOptions || !hooks) return false
 
   return matchesInfinite(node, infiniteOptions)
 }
 
 /**
- * Built-in template for `createInfiniteQuery` hooks. Enabled when
- * `pluginSvelteQuery({ infinite: { ... }, hooks: true })`.
+ * Built-in template for `createInfiniteQuery` hooks. Enabled when `pluginSvelteQuery({ infinite: {
+ * ... }, hooks: true })`.
  */
 export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
   kind: ast.node.kinds.operation,
@@ -44,13 +42,13 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
     if (!ast.http.isOperation(node)) return null
     const { query, infinite, client } = ctx.options
 
-    const infiniteOptions = infinite && typeof infinite === 'object' ? infinite : null
+    const infiniteOptions = infinite && typeof infinite === "object" ? infinite : null
     if (!infiniteOptions) return null
 
     const pageParamsWarning = getDefaultPageParamsWarning(node, infiniteOptions)
     if (pageParamsWarning) ctx.warn(pageParamsWarning)
 
-    const importPath = query ? query.importPath : '@tanstack/svelte-query'
+    const importPath = query ? query.importPath : "@tanstack/svelte-query"
 
     const contractOp = resolveClientOperation({ node, pluginName: client.pluginName })
     if (!contractOp) return null
@@ -61,7 +59,7 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
     const queryKeyTypeName = ctx.resolver.infiniteQuery.keyTypeName(node)
 
     const hook = resolveHookFile(node, {
-      variant: 'Infinite',
+      variant: "Infinite",
       contractOp,
       returnType: ctx.options.returnType,
       keyTypeName: queryKeyTypeName,
@@ -89,8 +87,8 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
 
         <File.Import
           names={[
-            { name: 'infiniteQueryOptions', space: 'value' },
-            { name: 'InfiniteData', space: 'type' },
+            { name: "infiniteQueryOptions", space: "value" },
+            { name: "InfiniteData", space: "type" },
           ]}
           path={importPath}
         />
@@ -116,11 +114,11 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
 
         <File.Import
           names={[
-            { name: 'createInfiniteQuery', space: 'value' },
-            { name: 'Accessor', space: 'type' },
-            { name: 'QueryKey', space: 'type' },
-            { name: 'QueryClient', space: 'type' },
-            { name: 'CreateInfiniteQueryOptions', space: 'type' },
+            { name: "createInfiniteQuery", space: "value" },
+            { name: "Accessor", space: "type" },
+            { name: "QueryKey", space: "type" },
+            { name: "QueryClient", space: "type" },
+            { name: "CreateInfiniteQueryOptions", space: "type" },
           ]}
           path={importPath}
         />

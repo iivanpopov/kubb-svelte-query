@@ -16,15 +16,15 @@ pnpm add @tanstack/svelte-query
 Add `pluginSvelteQuery` to `kubb.config.ts`:
 
 ```ts
-import { pluginSvelteQuery } from '@iivanpopov/kubb-svelte-query'
-import { adapterOas } from '@kubb/adapter-oas'
-import { pluginFetch } from '@kubb/plugin-fetch'
-import { pluginTs } from '@kubb/plugin-ts'
-import { defineConfig } from 'kubb'
+import { pluginSvelteQuery } from "@iivanpopov/kubb-svelte-query"
+import { adapterOas } from "@kubb/adapter-oas"
+import { pluginFetch } from "@kubb/plugin-fetch"
+import { pluginTs } from "@kubb/plugin-ts"
+import { defineConfig } from "kubb"
 
 export default defineConfig({
-  input: './openapi.json',
-  output: { path: './gen/api', clean: true },
+  input: "./openapi.json",
+  output: { path: "./gen/api", clean: true },
   adapter: adapterOas(),
   plugins: [pluginTs(), pluginFetch(), pluginSvelteQuery()],
 })
@@ -35,14 +35,14 @@ export default defineConfig({
 Pass `pluginSvelteQuery` in the `plugins` array:
 
 ```ts
-import { defineConfig } from '@iivanpopov/kubb'
-import { pluginSvelteQuery } from '@iivanpopov/kubb-svelte-query'
+import { defineConfig } from "@iivanpopov/kubb"
+import { pluginSvelteQuery } from "@iivanpopov/kubb-svelte-query"
 
 export default defineConfig({
-  input: './openapi.json',
+  input: "./openapi.json",
   plugins: [
     pluginSvelteQuery({
-      output: { path: './queries.ts', mode: 'file' },
+      output: { path: "./queries.ts", mode: "file" },
     }),
   ],
 })

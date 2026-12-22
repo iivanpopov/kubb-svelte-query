@@ -1,18 +1,16 @@
-import { ast } from '@internals/ast'
-import { resolveClientOperation } from '@internals/client'
-import { classifyOperation, HookFile, QueryKey, resolveHookFile } from '@internals/tanstack-query'
-import { defineTemplate } from '@kubb/kit'
-import { File } from '@kubb/renderer-jsx'
+import { ast } from "@internals/ast"
+import { resolveClientOperation } from "@internals/client"
+import { classifyOperation, HookFile, QueryKey, resolveHookFile } from "@internals/tanstack-query"
+import { defineTemplate } from "@kubb/kit"
+import { File } from "@kubb/renderer-jsx"
 
-import type { PluginSvelteQuery } from '../types'
-
-import { Query } from '../components/Query.tsx'
-import { QueryOptions } from '../components/QueryOptions.tsx'
+import type { PluginSvelteQuery } from "../types"
+import { Query } from "../components/Query.tsx"
+import { QueryOptions } from "../components/QueryOptions.tsx"
 
 /**
- * Built-in template for `createQuery` hooks. Emits one `createFoo`
- * hook per GET and QUERY operation (configurable via `query.methods`) plus the
- * matching `fooQueryKey` / `fooQueryOptions` helpers.
+ * Built-in template for `createQuery` hooks. Emits one `createFoo` hook per GET and QUERY operation
+ * (configurable via `query.methods`) plus the matching `fooQueryKey` / `fooQueryOptions` helpers.
  */
 export const queryOperation = defineTemplate<PluginSvelteQuery>({
   kind: ast.node.kinds.operation,
@@ -24,7 +22,7 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
 
     if (!isQuery || isMutation) return null
 
-    const importPath = query ? query.importPath : '@tanstack/svelte-query'
+    const importPath = query ? query.importPath : "@tanstack/svelte-query"
 
     const contractOp = resolveClientOperation({ node, pluginName: client.pluginName })
     if (!contractOp) return null
@@ -53,7 +51,7 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
           exportType
         />
 
-        <File.Import names={[{ name: 'queryOptions', space: 'value' }]} path={importPath} />
+        <File.Import names={[{ name: "queryOptions", space: "value" }]} path={importPath} />
 
         <QueryOptions
           name={queryOptionsName}
@@ -70,11 +68,11 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
           <>
             <File.Import
               names={[
-                { name: 'createQuery', space: 'value' },
-                { name: 'Accessor', space: 'type' },
-                { name: 'QueryKey', space: 'type' },
-                { name: 'QueryClient', space: 'type' },
-                { name: 'CreateQueryOptions', space: 'type' },
+                { name: "createQuery", space: "value" },
+                { name: "Accessor", space: "type" },
+                { name: "QueryKey", space: "type" },
+                { name: "QueryClient", space: "type" },
+                { name: "CreateQueryOptions", space: "type" },
               ]}
               path={importPath}
             />

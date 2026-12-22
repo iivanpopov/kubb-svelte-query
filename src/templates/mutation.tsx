@@ -1,23 +1,22 @@
-import { ast } from '@internals/ast'
-import { resolveClientOperation } from '@internals/client'
+import { ast } from "@internals/ast"
+import { resolveClientOperation } from "@internals/client"
 import {
   classifyOperation,
   HookFile,
   MutationKey,
   resolveHookFile,
-} from '@internals/tanstack-query'
-import { defineTemplate } from '@kubb/kit'
-import { File } from '@kubb/renderer-jsx'
+} from "@internals/tanstack-query"
+import { defineTemplate } from "@kubb/kit"
+import { File } from "@kubb/renderer-jsx"
 
-import type { PluginSvelteQuery } from '../types'
-
-import { Mutation } from '../components/Mutation.tsx'
-import { MutationOptions } from '../components/MutationOptions.tsx'
+import type { PluginSvelteQuery } from "../types"
+import { Mutation } from "../components/Mutation.tsx"
+import { MutationOptions } from "../components/MutationOptions.tsx"
 
 /**
- * Built-in template for `createMutation` hooks. Emits one
- * `createFoo` hook per POST/PUT/DELETE operation (configurable
- * via `mutation.methods`) plus the matching `fooMutationKey` / `fooMutationOptions` helpers.
+ * Built-in template for `createMutation` hooks. Emits one `createFoo` hook per POST/PUT/DELETE
+ * operation (configurable via `mutation.methods`) plus the matching `fooMutationKey` /
+ * `fooMutationOptions` helpers.
  */
 export const mutationOperation = defineTemplate<PluginSvelteQuery>({
   kind: ast.node.kinds.operation,
@@ -29,7 +28,7 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
 
     if (!isMutation) return null
 
-    const importPath = mutation ? mutation.importPath : '@tanstack/svelte-query'
+    const importPath = mutation ? mutation.importPath : "@tanstack/svelte-query"
 
     const contractOp = resolveClientOperation({ node, pluginName: client.pluginName })
     if (!contractOp) return null
@@ -39,7 +38,7 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
     const mutationKeyName = ctx.resolver.mutation.keyName(node)
 
     const hook = resolveHookFile(node, {
-      variant: 'mutation',
+      variant: "mutation",
       contractOp,
       returnType: ctx.options.returnType,
     })
@@ -48,7 +47,7 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
       <HookFile hook={hook}>
         <MutationKey name={mutationKeyName} node={node} transformer={ctx.options.mutationKey} />
 
-        <File.Import names={[{ name: 'mutationOptions', space: 'value' }]} path={importPath} />
+        <File.Import names={[{ name: "mutationOptions", space: "value" }]} path={importPath} />
 
         <MutationOptions
           name={mutationOptionsName}
@@ -65,10 +64,10 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
           <>
             <File.Import
               names={[
-                { name: 'createMutation', space: 'value' },
-                { name: 'Accessor', space: 'type' },
-                { name: 'CreateMutationOptions', space: 'type' },
-                { name: 'QueryClient', space: 'type' },
+                { name: "createMutation", space: "value" },
+                { name: "Accessor", space: "type" },
+                { name: "CreateMutationOptions", space: "type" },
+                { name: "QueryClient", space: "type" },
               ]}
               path={importPath}
             />

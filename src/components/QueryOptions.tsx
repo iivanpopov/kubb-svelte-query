@@ -1,17 +1,16 @@
-import type { ast } from '@internals/ast'
-import type { CallReturnTypeProps } from '@internals/tanstack-query'
-import type { ResolverTs } from '@kubb/plugin-ts'
-import type { KubbReactNode } from '@kubb/renderer-jsx'
-
+import type { ast } from "@internals/ast"
+import type { CallReturnTypeProps } from "@internals/tanstack-query"
+import type { ResolverTs } from "@kubb/plugin-ts"
+import type { KubbReactNode } from "@kubb/renderer-jsx"
 import {
   buildCallResultBody,
   buildClientCall,
   buildQueryKeyParams,
   buildQueryOptionsParams,
   buildResponseTypes,
-} from '@internals/tanstack-query'
-import { functionPrinter } from '@kubb/plugin-ts'
-import { Function } from '@kubb/renderer-jsx'
+} from "@internals/tanstack-query"
+import { functionPrinter } from "@kubb/plugin-ts"
+import { Function } from "@kubb/renderer-jsx"
 
 export type QueryOptionsProps = {
   name: string
@@ -21,8 +20,8 @@ export type QueryOptionsProps = {
   tsResolver: ResolverTs
 } & CallReturnTypeProps
 
-const declarationPrinter = functionPrinter({ mode: 'declaration' })
-const callPrinter = functionPrinter({ mode: 'call' })
+const declarationPrinter = functionPrinter({ mode: "declaration" })
+const callPrinter = functionPrinter({ mode: "call" })
 
 export function QueryOptions({
   name,
@@ -37,10 +36,10 @@ export function QueryOptions({
   const { TData, TError } = buildResponseTypes(node, tsResolver, { returnType, typedHeaders })
 
   const queryKeyParamsNode = buildQueryKeyParams(node, { resolver: tsResolver })
-  const queryKeyParamsCall = callPrinter.print(queryKeyParamsNode) ?? ''
+  const queryKeyParamsCall = callPrinter.print(queryKeyParamsNode) ?? ""
 
   const paramsNode = buildQueryOptionsParams(node, { resolver: tsResolver })
-  const paramsSignature = declarationPrinter.print(paramsNode) ?? ''
+  const paramsSignature = declarationPrinter.print(paramsNode) ?? ""
   const queryFnBody = buildCallResultBody(buildClientCall(node, { clientName, signal: true }), {
     clientReturnType,
     returnType,
