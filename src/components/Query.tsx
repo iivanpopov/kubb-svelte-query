@@ -2,10 +2,12 @@ import type { HookResultProps, InfiniteConfig } from "@internals/tanstack-query"
 import type { FunctionParameterNode, ResolverTs } from "@kubb/plugin-ts"
 import type { KubbReactNode } from "@kubb/renderer-jsx"
 import { ast } from "@internals/ast"
-import { buildClientOptionType, buildOperationComments, requestGroupOrder } from "@internals/shared"
+import { buildOperationComments } from "@internals/shared"
 import { buildResponseTypes, resolvePageParamType } from "@internals/tanstack-query"
 import { createFunctionParameter, createFunctionParameters, functionPrinter } from "@kubb/plugin-ts"
 import { Function } from "@kubb/renderer-jsx"
+
+import { CLIENT_REQUEST_CONFIG_TYPE_NAME, hasRequestParams } from "./shared.ts"
 
 export type QueryProps = {
   name: string
@@ -13,6 +15,7 @@ export type QueryProps = {
   queryKeyTypeName: string
   node: ast.OperationNode
   tsResolver: ResolverTs
+  dataType?: string
   /** Emits the `createInfiniteQuery` variant of the hook instead of `createQuery`. */
   infinite?: Pick<InfiniteConfig, "initialPageParam" | "queryParam">
 } & HookResultProps
@@ -23,18 +26,9 @@ function buildParamsAccessor(
   node: ast.OperationNode,
   tsResolver: ResolverTs,
 ): { param: FunctionParameterNode; isOptional: boolean } | null {
-  const groups = ast.http.getRequestGroups(node)
-  const names = requestGroupOrder.filter((key) => groups[key])
-  if (names.length === 0) return null
+  if (!hasRequestParams(node)) return null
 
-  const requiredByGroup = {
-    path: groups.required.path,
-    query: groups.required.query,
-    body: groups.body,
-    headers: groups.required.headers,
-    cookies: false,
-  }
-  const isOptional = names.every((name) => !requiredByGroup[name])
+  const { isOptional } = ast.http.getRequestGroups(node)
   const optionsName = tsResolver.response.options(node)
 
   return {
@@ -53,11 +47,16 @@ export function Query({
   queryOptionsName,
   node,
   tsResolver,
+  dataType,
   infinite,
   returnType,
   typedHeaders,
 }: QueryProps): KubbReactNode {
-  const { TData, TError } = buildResponseTypes(node, tsResolver, { returnType, typedHeaders })
+  const { TData: resolvedTData, TError } = buildResponseTypes(node, tsResolver, {
+    returnType,
+    typedHeaders,
+  })
+  const TData = dataType ?? resolvedTData
   const optionsName = infinite ? "CreateInfiniteQueryOptions" : "CreateQueryOptions"
   const hookName = infinite ? "createInfiniteQuery" : "createQuery"
 
@@ -84,18 +83,15 @@ export function Query({
 
   const requestParam = buildParamsAccessor(node, tsResolver)
   const queryOptionsArgs = requestParam
-    ? `${requestParam.isOptional ? "params?.()" : "params()"}, config`
-    : "config"
+    ? `${requestParam.isOptional ? "params?.()" : "params()"}, client`
+    : "client"
 
   const paramsNode = createFunctionParameters({
     params: [
       ...(requestParam ? [requestParam.param] : []),
       createFunctionParameter({
         name: "options",
-        type: `Accessor<{
-  query?: Partial<${observerOptionsType}>
-  client?: ${buildClientOptionType()}
-}>`,
+        type: `Accessor<{ query?: Partial<${observerOptionsType}>; client?: ${CLIENT_REQUEST_CONFIG_TYPE_NAME} }>`,
         optional: true,
       }),
       createFunctionParameter({
@@ -108,22 +104,18 @@ export function Query({
   const paramsSignature = declarationPrinter.print(paramsNode) ?? ""
 
   return (
-    <Function
+    <Function.Arrow
       name={name}
       export
       generics={generics.join(", ")}
       params={paramsSignature}
       JSDoc={{ comments: buildOperationComments(node) }}
+      singleLine
     >
-      {`
-       return ${hookName}(() => {
-         const { query = {}, client: config = {} } = options?.() ?? {}
-         return {
-           ...${queryOptionsName}(${queryOptionsArgs}),
-           ...query,
-         } as unknown as ${observerOptionsType}
-       }, queryClient)
-       `}
-    </Function>
+      {`${hookName}(() => {
+  const { query, client } = options?.() ?? {}
+  return { ...${queryOptionsName}(${queryOptionsArgs}), ...query } as unknown as ${observerOptionsType}
+}, queryClient)`}
+    </Function.Arrow>
   )
 }

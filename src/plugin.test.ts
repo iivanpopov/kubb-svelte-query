@@ -776,8 +776,8 @@ describe("Plugin configuration behavior", () => {
       "utf8",
     )
     expect(getMeContent).toContain("export const getMeQueryKey")
-    expect(getMeContent).toContain("export function getMeQueryOptions")
-    expect(getMeContent).not.toContain("export function createGetMe")
+    expect(getMeContent).toContain("export const getMeQueryOptions")
+    expect(getMeContent).not.toContain("export const createGetMe")
     expect(getMeContent).not.toContain("createQuery")
 
     const hooksFiles = fs.readdirSync(path.join(fullOutRoot, "generated/queries")).sort()
@@ -831,7 +831,7 @@ describe("Plugin configuration behavior", () => {
     )
     expect(pingContent).toContain("from 'custom-svelte-query'")
     expect(pingContent).toContain('["pingServer"] as const')
-    expect(pingContent).toContain("export function custompingServer")
+    expect(pingContent).toContain("export const custompingServer")
   })
 
   test("Should fail with invalidPluginOptions when returnType full is combined with a client returning data", async () => {
@@ -873,5 +873,96 @@ describe("Plugin configuration behavior", () => {
     expect(queriesContent).toContain("from '@tanstack/svelte-query'")
     expect(queriesContent).toContain("getMeQueryOptions")
     expect(queriesContent).toContain("createItemMutationOptions")
+    expect(queriesContent.match(/type ClientRequestConfig =/g)).toHaveLength(1)
+    expect(queriesContent).not.toContain("Omit<ListItemsOptions, 'headers'>")
+    expect(queriesContent).not.toContain("Omit<GetItemByIdOptions, 'headers'>")
+    expect(queriesContent).not.toContain("async ({ signal })")
+    expect(queriesContent).not.toContain("async(_)")
+  })
+
+  test("Should handle required headers, URL path collisions with group names, and operationId named params cleanly", async () => {
+    const edgeRoot = path.join(tempRoot, "cfg-edge")
+    const edgeSpec = {
+      openapi: "3.0.3",
+      info: { title: "Edge API", version: "1.0.0" },
+      paths: {
+        "/headers": {
+          get: {
+            operationId: "getHeaders",
+            parameters: [
+              { name: "x-opt", in: "header", required: false, schema: { type: "string" } },
+            ],
+            responses: {
+              "200": {
+                description: "OK",
+                content: { "application/json": { schema: { type: "string" } } },
+              },
+            },
+          },
+        },
+        "/secret/{id}": {
+          get: {
+            operationId: "getSecret",
+            parameters: [
+              { name: "id", in: "path", required: true, schema: { type: "string" } },
+              { name: "x-api-key", in: "header", required: true, schema: { type: "string" } },
+            ],
+            responses: {
+              "200": {
+                description: "Secret",
+                content: { "application/json": { schema: { type: "string" } } },
+              },
+            },
+          },
+        },
+        "/params": {
+          get: {
+            operationId: "params",
+            parameters: [{ name: "q", in: "query", required: false, schema: { type: "string" } }],
+            responses: {
+              "200": {
+                description: "Params",
+                content: { "application/json": { schema: { type: "string" } } },
+              },
+            },
+          },
+        },
+      },
+    }
+
+    const result = await runGenerate(
+      edgeRoot,
+      [pluginTs(), pluginFetch(), pluginSvelteQuery({ hooks: true })],
+      edgeSpec,
+    )
+    expect(result.success).toBe(true)
+
+    const headersFile = fs.readFileSync(
+      path.join(edgeRoot, "generated/queries/createGetHeaders.ts"),
+      "utf8",
+    )
+    expect(headersFile).toContain(
+      "export const getHeadersQueryKey = () => [{ url: '/headers' }] as const",
+    )
+
+    const secretFile = fs.readFileSync(
+      path.join(edgeRoot, "generated/queries/createGetSecret.ts"),
+      "utf8",
+    )
+    expect(secretFile).toContain(
+      "export const getSecretQueryKey = ({ path }: Omit<GetSecretOptions, 'headers'>)",
+    )
+
+    const paramsFile = fs.readFileSync(
+      path.join(edgeRoot, "generated/queries/createParams.ts"),
+      "utf8",
+    )
+    expect(paramsFile).toContain("request: ParamsOptions = {}")
+
+    const queryFiles = fs
+      .readdirSync(path.join(edgeRoot, "generated/queries"))
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => path.join(edgeRoot, "generated/queries", f))
+    expect(typecheckFiles(queryFiles)).toEqual([])
   })
 })

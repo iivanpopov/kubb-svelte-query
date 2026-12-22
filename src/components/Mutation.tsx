@@ -2,16 +2,19 @@ import type { ast } from "@internals/ast"
 import type { HookResultProps } from "@internals/tanstack-query"
 import type { ResolverTs } from "@kubb/plugin-ts"
 import type { KubbReactNode } from "@kubb/renderer-jsx"
-import { buildOperationComments, buildRequestConfigType } from "@internals/shared"
+import { buildOperationComments } from "@internals/shared"
 import { buildResponseTypes, resolveMutationRequestType } from "@internals/tanstack-query"
 import { createFunctionParameter, createFunctionParameters, functionPrinter } from "@kubb/plugin-ts"
 import { Function } from "@kubb/renderer-jsx"
+
+import { buildMutationConfigType } from "./shared.ts"
 
 export type MutationProps = {
   name: string
   mutationOptionsName: string
   node: ast.OperationNode
   tsResolver: ResolverTs
+  dataType?: string
 } & HookResultProps
 
 const declarationPrinter = functionPrinter({ mode: "declaration" })
@@ -21,10 +24,15 @@ export function Mutation({
   mutationOptionsName,
   node,
   tsResolver,
+  dataType,
   returnType,
   typedHeaders,
 }: MutationProps): KubbReactNode {
-  const { TData, TError } = buildResponseTypes(node, tsResolver, { returnType, typedHeaders })
+  const { TData: resolvedTData, TError } = buildResponseTypes(node, tsResolver, {
+    returnType,
+    typedHeaders,
+  })
+  const TData = dataType ?? resolvedTData
   const TRequest = resolveMutationRequestType(node, tsResolver)
   const generics = [TData, TError, TRequest, "TContext"].join(", ")
 
@@ -32,10 +40,7 @@ export function Mutation({
     params: [
       createFunctionParameter({
         name: "options",
-        type: `Accessor<{
-  mutation?: CreateMutationOptions<${generics}>
-  client?: ${buildRequestConfigType(node)}
-}>`,
+        type: `Accessor<{ mutation?: CreateMutationOptions<${generics}>; client?: ${buildMutationConfigType(node)} }>`,
         optional: true,
       }),
       createFunctionParameter({
@@ -48,22 +53,18 @@ export function Mutation({
   const paramsSignature = declarationPrinter.print(paramsNode) ?? ""
 
   return (
-    <Function
+    <Function.Arrow
       name={name}
       export
       params={paramsSignature}
       JSDoc={{ comments: buildOperationComments(node) }}
       generics={["TContext = unknown"]}
+      singleLine
     >
-      {`
-        return createMutation(() => {
-          const { mutation = {}, client: config = {} } = options?.() ?? {}
-          return {
-            ...${mutationOptionsName}<TContext>(config),
-            ...mutation,
-          }
-        }, queryClient)
-    `}
-    </Function>
+      {`createMutation(() => {
+  const { mutation, client } = options?.() ?? {}
+  return { ...${mutationOptionsName}<TContext>(client), ...mutation }
+}, queryClient)`}
+    </Function.Arrow>
   )
 }

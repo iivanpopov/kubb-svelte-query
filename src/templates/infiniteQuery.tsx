@@ -2,20 +2,26 @@ import type { TemplateContext } from "@kubb/kit"
 import { ast } from "@internals/ast"
 import { resolveClientOperation, resolveOperationTypes } from "@internals/client"
 import {
+  buildResponseTypes,
   classifyOperation,
   getDefaultPageParamsWarning,
   HookFile,
-  InfiniteQueryOptions,
   matchesInfinite,
-  QueryKey,
   resolveHookFile,
   resolvePageParamType,
 } from "@internals/tanstack-query"
 import { defineTemplate } from "@kubb/kit"
-import { File } from "@kubb/renderer-jsx"
+import { File, Type } from "@kubb/renderer-jsx"
 
 import type { PluginSvelteQuery } from "../types"
+import { InfiniteQueryOptions } from "../components/InfiniteQueryOptions.tsx"
 import { Query } from "../components/Query.tsx"
+import { QueryKey } from "../components/QueryKey.tsx"
+import {
+  buildClientRequestConfigAlias,
+  CLIENT_REQUEST_CONFIG_TYPE_NAME,
+  resolveFullResultAliasName,
+} from "../components/shared.ts"
 
 function matchesInfiniteQuery(
   node: ast.OperationNode,
@@ -73,8 +79,20 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
     })
     const { tsResolver } = hook
 
+    const isFullReturn = hook.returnType !== "data"
+    const resultAlias = isFullReturn ? resolveFullResultAliasName(node, tsResolver) : undefined
+    const fullResultType = isFullReturn
+      ? buildResponseTypes(node, tsResolver, {
+          returnType: hook.returnType,
+          typedHeaders: hook.contractOp.typedHeaders,
+        }).TData
+      : undefined
+
     return (
       <HookFile hook={hook}>
+        <Type name={CLIENT_REQUEST_CONFIG_TYPE_NAME}>{buildClientRequestConfigAlias()}</Type>
+        {resultAlias && fullResultType && <Type name={resultAlias}>{fullResultType}</Type>}
+
         <QueryKey
           name={queryKeyName}
           typeName={queryKeyTypeName}
@@ -97,8 +115,11 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
           name={queryOptionsName}
           clientName={contractOp.name}
           queryKeyName={queryKeyName}
+          queryKeyTypeName={queryKeyTypeName}
+          queryKeyTransformer={ctx.options.queryKey}
           node={node}
           tsResolver={tsResolver}
+          dataType={resultAlias}
           cursorParam={infiniteOptions.cursorParam}
           nextParam={infiniteOptions.nextParam}
           previousParam={infiniteOptions.previousParam}
@@ -129,6 +150,7 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
           queryKeyTypeName={queryKeyTypeName}
           node={node}
           tsResolver={tsResolver}
+          dataType={resultAlias}
           infinite={infiniteOptions}
           returnType={hook.returnType}
           typedHeaders={hook.contractOp.typedHeaders}

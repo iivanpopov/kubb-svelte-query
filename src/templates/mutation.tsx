@@ -1,17 +1,23 @@
 import { ast } from "@internals/ast"
 import { resolveClientOperation } from "@internals/client"
 import {
+  buildResponseTypes,
   classifyOperation,
   HookFile,
   MutationKey,
   resolveHookFile,
 } from "@internals/tanstack-query"
 import { defineTemplate } from "@kubb/kit"
-import { File } from "@kubb/renderer-jsx"
+import { File, Type } from "@kubb/renderer-jsx"
 
 import type { PluginSvelteQuery } from "../types"
 import { Mutation } from "../components/Mutation.tsx"
 import { MutationOptions } from "../components/MutationOptions.tsx"
+import {
+  buildClientRequestConfigAlias,
+  CLIENT_REQUEST_CONFIG_TYPE_NAME,
+  resolveFullResultAliasName,
+} from "../components/shared.ts"
 
 /**
  * Built-in template for `createMutation` hooks. Emits one `createFoo` hook per POST/PUT/DELETE
@@ -43,8 +49,20 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
       returnType: ctx.options.returnType,
     })
 
+    const isFullReturn = hook.returnType !== "data"
+    const resultAlias = isFullReturn ? resolveFullResultAliasName(node, hook.tsResolver) : undefined
+    const fullResultType = isFullReturn
+      ? buildResponseTypes(node, hook.tsResolver, {
+          returnType: hook.returnType,
+          typedHeaders: hook.contractOp.typedHeaders,
+        }).TData
+      : undefined
+
     return (
       <HookFile hook={hook}>
+        <Type name={CLIENT_REQUEST_CONFIG_TYPE_NAME}>{buildClientRequestConfigAlias()}</Type>
+        {resultAlias && fullResultType && <Type name={resultAlias}>{fullResultType}</Type>}
+
         <MutationKey name={mutationKeyName} node={node} transformer={ctx.options.mutationKey} />
 
         <File.Import names={[{ name: "mutationOptions", space: "value" }]} path={importPath} />
@@ -55,6 +73,7 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
           mutationKeyName={mutationKeyName}
           node={node}
           tsResolver={hook.tsResolver}
+          dataType={resultAlias}
           clientReturnType={contractOp.returnType}
           returnType={hook.returnType}
           typedHeaders={hook.contractOp.typedHeaders}
@@ -76,6 +95,7 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
               mutationOptionsName={mutationOptionsName}
               node={node}
               tsResolver={hook.tsResolver}
+              dataType={resultAlias}
               returnType={hook.returnType}
               typedHeaders={hook.contractOp.typedHeaders}
             />

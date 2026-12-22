@@ -1,17 +1,12 @@
 import type { ast } from "@internals/ast"
 import type { CallReturnTypeProps } from "@internals/tanstack-query"
-import type { FunctionParametersNode, ResolverTs } from "@kubb/plugin-ts"
+import type { ResolverTs } from "@kubb/plugin-ts"
 import type { KubbReactNode } from "@kubb/renderer-jsx"
-import { buildRequestConfigType } from "@internals/shared"
-import {
-  buildCallResultBody,
-  buildGroupedRequestParam,
-  buildClientCall,
-  resolveMutationRequestType,
-} from "@internals/tanstack-query"
-import { buildResponseTypes } from "@internals/tanstack-query"
+import { buildResponseTypes, resolveMutationRequestType } from "@internals/tanstack-query"
 import { createFunctionParameter, createFunctionParameters, functionPrinter } from "@kubb/plugin-ts"
 import { Function } from "@kubb/renderer-jsx"
+
+import { buildClientCallExpr, buildMutationConfigType, hasRequestParams } from "./shared.ts"
 
 export type MutationOptionsProps = {
   name: string
@@ -19,22 +14,10 @@ export type MutationOptionsProps = {
   mutationKeyName: string
   node: ast.OperationNode
   tsResolver: ResolverTs
+  dataType?: string
 } & CallReturnTypeProps
 
 const declarationPrinter = functionPrinter({ mode: "declaration" })
-const callPrinter = functionPrinter({ mode: "call" })
-
-export function buildMutationConfigParamsNode(node: ast.OperationNode): FunctionParametersNode {
-  return createFunctionParameters({
-    params: [
-      createFunctionParameter({
-        name: "config",
-        type: buildRequestConfigType(node),
-        default: "{}",
-      }),
-    ],
-  })
-}
 
 export function MutationOptions({
   name,
@@ -42,43 +25,53 @@ export function MutationOptions({
   node,
   tsResolver,
   mutationKeyName,
+  dataType,
   clientReturnType,
   returnType,
   typedHeaders,
 }: MutationOptionsProps): KubbReactNode {
-  const { TData, TError } = buildResponseTypes(node, tsResolver, { returnType, typedHeaders })
-
-  const configParamsNode = buildMutationConfigParamsNode(node)
-  const paramsSignature = declarationPrinter.print(configParamsNode) ?? ""
-
-  const groupedParam = buildGroupedRequestParam(node, {
-    resolver: tsResolver,
-    withContentType: true,
+  const { TData: resolvedTData, TError } = buildResponseTypes(node, tsResolver, {
+    returnType,
+    typedHeaders,
   })
-  const hasMutationParams = groupedParam !== null
-
-  const groupedParamsNode = createFunctionParameters({ params: groupedParam ? [groupedParam] : [] })
+  const TData = dataType ?? resolvedTData
   const TRequest = resolveMutationRequestType(node, tsResolver)
-  const argBindingStr = hasMutationParams ? (callPrinter.print(groupedParamsNode) ?? "") : "_"
-  const mutationFnBody = buildCallResultBody(
-    buildClientCall(node, { clientName, signal: false, withContentType: true }),
-    {
-      clientReturnType,
-      returnType,
-    },
-  )
+  const hasParams = hasRequestParams(node)
+
+  const paramsNode = createFunctionParameters({
+    params: [
+      createFunctionParameter({
+        name: "config",
+        type: buildMutationConfigType(node),
+        default: "{}",
+      }),
+    ],
+  })
+  const paramsSignature = declarationPrinter.print(paramsNode) ?? ""
+
+  const { isAsync, expr } = buildClientCallExpr({
+    clientName,
+    paramsName: hasParams ? "variables" : null,
+    signal: false,
+    clientReturnType,
+    returnType,
+  })
+
+  const argBinding = hasParams ? "variables" : ""
+  const asyncPrefix = isAsync ? "async " : ""
 
   return (
-    <Function name={name} export params={paramsSignature} generics={["TContext = unknown"]}>
-      {`
-      const mutationKey = ${mutationKeyName}()
-      return mutationOptions<${TData}, ${TError}, ${TRequest}, TContext>({
-        mutationKey,
-        mutationFn: async(${argBindingStr}) => {
-          ${mutationFnBody}
-        },
-      })
-`}
-    </Function>
+    <Function.Arrow
+      name={name}
+      export
+      params={paramsSignature}
+      generics={["TContext = unknown"]}
+      singleLine
+    >
+      {`mutationOptions<${TData}, ${TError}, ${TRequest}, TContext>({
+  mutationKey: ${mutationKeyName}(),
+  mutationFn: ${asyncPrefix}(${argBinding}) => ${expr},
+})`}
+    </Function.Arrow>
   )
 }

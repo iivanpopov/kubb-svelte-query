@@ -1,6 +1,6 @@
 {
   "name": "@iivanpopov/kubb-svelte-query",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kubb v5 plugin for generating @tanstack/svelte-query v6 options, keys, and Svelte 5 runes hooks",
   "keywords": [
     "codegen",

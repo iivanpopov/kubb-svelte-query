@@ -1,12 +1,23 @@
 import { ast } from "@internals/ast"
 import { resolveClientOperation } from "@internals/client"
-import { classifyOperation, HookFile, QueryKey, resolveHookFile } from "@internals/tanstack-query"
+import {
+  buildResponseTypes,
+  classifyOperation,
+  HookFile,
+  resolveHookFile,
+} from "@internals/tanstack-query"
 import { defineTemplate } from "@kubb/kit"
-import { File } from "@kubb/renderer-jsx"
+import { File, Type } from "@kubb/renderer-jsx"
 
 import type { PluginSvelteQuery } from "../types"
 import { Query } from "../components/Query.tsx"
+import { QueryKey } from "../components/QueryKey.tsx"
 import { QueryOptions } from "../components/QueryOptions.tsx"
+import {
+  buildClientRequestConfigAlias,
+  CLIENT_REQUEST_CONFIG_TYPE_NAME,
+  resolveFullResultAliasName,
+} from "../components/shared.ts"
 
 /**
  * Built-in template for `createQuery` hooks. Emits one `createFoo` hook per GET and QUERY operation
@@ -39,8 +50,20 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
     })
     const { tsResolver } = hook
 
+    const isFullReturn = hook.returnType !== "data"
+    const resultAlias = isFullReturn ? resolveFullResultAliasName(node, tsResolver) : undefined
+    const fullResultType = isFullReturn
+      ? buildResponseTypes(node, tsResolver, {
+          returnType: hook.returnType,
+          typedHeaders: hook.contractOp.typedHeaders,
+        }).TData
+      : undefined
+
     return (
       <HookFile hook={hook}>
+        <Type name={CLIENT_REQUEST_CONFIG_TYPE_NAME}>{buildClientRequestConfigAlias()}</Type>
+        {resultAlias && fullResultType && <Type name={resultAlias}>{fullResultType}</Type>}
+
         <QueryKey
           name={queryKeyName}
           typeName={queryKeyTypeName}
@@ -57,8 +80,11 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
           name={queryOptionsName}
           clientName={contractOp.name}
           queryKeyName={queryKeyName}
+          queryKeyTypeName={queryKeyTypeName}
+          queryKeyTransformer={ctx.options.queryKey}
           node={node}
           tsResolver={tsResolver}
+          dataType={resultAlias}
           clientReturnType={contractOp.returnType}
           returnType={hook.returnType}
           typedHeaders={hook.contractOp.typedHeaders}
@@ -82,6 +108,7 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
               queryKeyTypeName={queryKeyTypeName}
               node={node}
               tsResolver={tsResolver}
+              dataType={resultAlias}
               returnType={hook.returnType}
               typedHeaders={hook.contractOp.typedHeaders}
             />
