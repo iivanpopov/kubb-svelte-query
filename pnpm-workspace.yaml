@@ -8,6 +8,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@iivanpopov/lefthook@0.1.0"
   - "@iivanpopov/oxfmt@0.1.0"
+  - "@iivanpopov/oxlint@0.1.2"
   - "@kubb/plugin-client@6.9.2"
   - "@kubb/plugin-fetch@6.9.2"
   - "@kubb/plugin-ts@6.0.15"

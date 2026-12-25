@@ -11,8 +11,7 @@ import { defineTemplate } from "@kubb/kit"
 import { File, Type } from "@kubb/renderer-jsx"
 
 import type { PluginSvelteQuery } from "../types"
-import { Mutation } from "../components/Mutation.tsx"
-import { MutationOptions } from "../components/MutationOptions.tsx"
+import { MutationOptions } from "../components/mutation-options.tsx"
 import {
   buildClientRequestConfigAlias,
   CLIENT_REQUEST_CONFIG_TYPE_NAME,
@@ -20,15 +19,14 @@ import {
 } from "../components/shared.ts"
 
 /**
- * Built-in template for `createMutation` hooks. Emits one `createFoo` hook per POST/PUT/DELETE
- * operation (configurable via `mutation.methods`) plus the matching `fooMutationKey` /
- * `fooMutationOptions` helpers.
+ * Built-in template for mutation helpers. Emits `fooMutationKey` and `fooMutationOptions` per
+ * POST/PUT/DELETE operation (configurable via `mutation.methods`).
  */
 export const mutationOperation = defineTemplate<PluginSvelteQuery>({
   kind: ast.node.kinds.operation,
   render(node, ctx) {
     if (!ast.http.isOperation(node)) return null
-    const { query, mutation, client, hooks } = ctx.options
+    const { query, mutation, client } = ctx.options
 
     const { isMutation } = classifyOperation(node, { query, mutation })
 
@@ -39,7 +37,6 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
     const contractOp = resolveClientOperation({ node, pluginName: client.pluginName })
     if (!contractOp) return null
 
-    const mutationHookName = ctx.resolver.mutation.name(node)
     const mutationOptionsName = ctx.resolver.mutation.optionsName(node)
     const mutationKeyName = ctx.resolver.mutation.keyName(node)
 
@@ -78,29 +75,6 @@ export const mutationOperation = defineTemplate<PluginSvelteQuery>({
           returnType={hook.returnType}
           typedHeaders={hook.contractOp.typedHeaders}
         />
-
-        {mutation && hooks && (
-          <>
-            <File.Import
-              names={[
-                { name: "createMutation", space: "value" },
-                { name: "Accessor", space: "type" },
-                { name: "CreateMutationOptions", space: "type" },
-                { name: "QueryClient", space: "type" },
-              ]}
-              path={importPath}
-            />
-            <Mutation
-              name={mutationHookName}
-              mutationOptionsName={mutationOptionsName}
-              node={node}
-              tsResolver={hook.tsResolver}
-              dataType={resultAlias}
-              returnType={hook.returnType}
-              typedHeaders={hook.contractOp.typedHeaders}
-            />
-          </>
-        )}
       </HookFile>
     )
   },

@@ -14,32 +14,31 @@ import { defineTemplate } from "@kubb/kit"
 import { File, Type } from "@kubb/renderer-jsx"
 
 import type { PluginSvelteQuery } from "../types"
-import { InfiniteQueryOptions } from "../components/InfiniteQueryOptions.tsx"
-import { Query } from "../components/Query.tsx"
-import { QueryKey } from "../components/QueryKey.tsx"
+import { InfiniteQueryOptions } from "../components/infinite-query-options.tsx"
+import { QueryKey } from "../components/query-key.tsx"
 import {
   buildClientRequestConfigAlias,
   CLIENT_REQUEST_CONFIG_TYPE_NAME,
   resolveFullResultAliasName,
 } from "../components/shared.ts"
 
-function matchesInfiniteQuery(
+const matchesInfiniteQuery = (
   node: ast.OperationNode,
   ctx: TemplateContext<PluginSvelteQuery>,
-): boolean {
+): boolean => {
   if (!ast.http.isOperation(node)) return false
-  const { query, mutation, infinite, hooks } = ctx.options
+  const { query, mutation, infinite } = ctx.options
 
   const { isQuery, isMutation } = classifyOperation(node, { query, mutation })
   const infiniteOptions = infinite && typeof infinite === "object" ? infinite : null
-  if (!isQuery || isMutation || !infiniteOptions || !hooks) return false
+  if (!isQuery || isMutation || !infiniteOptions) return false
 
   return matchesInfinite(node, infiniteOptions)
 }
 
 /**
- * Built-in template for `createInfiniteQuery` hooks. Enabled when `pluginSvelteQuery({ infinite: {
- * ... }, hooks: true })`.
+ * Built-in template for infinite query helpers. Enabled when `pluginSvelteQuery({ infinite: { ... }
+ * })`.
  */
 export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
   kind: ast.node.kinds.operation,
@@ -59,7 +58,6 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
     const contractOp = resolveClientOperation({ node, pluginName: client.pluginName })
     if (!contractOp) return null
 
-    const queryName = ctx.resolver.infiniteQuery.name(node)
     const queryOptionsName = ctx.resolver.infiniteQuery.optionsName(node)
     const queryKeyName = ctx.resolver.infiniteQuery.keyName(node)
     const queryKeyTypeName = ctx.resolver.infiniteQuery.keyTypeName(node)
@@ -129,29 +127,6 @@ export const infiniteQueryOperation = defineTemplate<PluginSvelteQuery>({
           hasExplicitInitialPageParam={infiniteOptions.hasExplicitInitialPageParam}
           queryParam={infiniteOptions.queryParam}
           clientReturnType={contractOp.returnType}
-          returnType={hook.returnType}
-          typedHeaders={hook.contractOp.typedHeaders}
-        />
-
-        <File.Import
-          names={[
-            { name: "createInfiniteQuery", space: "value" },
-            { name: "Accessor", space: "type" },
-            { name: "QueryKey", space: "type" },
-            { name: "QueryClient", space: "type" },
-            { name: "CreateInfiniteQueryOptions", space: "type" },
-          ]}
-          path={importPath}
-        />
-
-        <Query
-          name={queryName}
-          queryOptionsName={queryOptionsName}
-          queryKeyTypeName={queryKeyTypeName}
-          node={node}
-          tsResolver={tsResolver}
-          dataType={resultAlias}
-          infinite={infiniteOptions}
           returnType={hook.returnType}
           typedHeaders={hook.contractOp.typedHeaders}
         />

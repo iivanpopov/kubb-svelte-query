@@ -32,26 +32,20 @@ export default defineConfig({
 
 ### Use with `@iivanpopov/kubb`
 
-Pass `pluginSvelteQuery` in the `plugins` array:
+Enable `svelteQuery` in `kubb.config.ts`:
 
 ```ts
 import { defineConfig } from "@iivanpopov/kubb"
-import { pluginSvelteQuery } from "@iivanpopov/kubb-svelte-query"
 
 export default defineConfig({
   input: "./openapi.json",
-  plugins: [
-    pluginSvelteQuery({
-      output: { path: "./queries.ts", mode: "file" },
-    }),
-  ],
+  svelteQuery: true,
 })
 ```
 
 ## Options and Output
 
-- With `hooks: false` (default), the plugin emits `queryOptions`, `infiniteQueryOptions`, `mutationOptions`, `queryKey`, and `mutationKey` helpers.
-- Set `hooks: true` to emit Svelte 5 `create*` hooks (`createQuery`, `createInfiniteQuery`, and `createMutation`).
+- The plugin emits `queryOptions`, `infiniteQueryOptions`, `mutationOptions`, `queryKey`, and `mutationKey` helpers for `@tanstack/svelte-query` v6 (`createQuery(() => fooQueryOptions(...))`, `createInfiniteQuery(() => fooInfiniteQueryOptions(...))`, `createMutation(() => fooMutationOptions(...))`).
 - Set `returnType` to `"data"` or `"full"` to match your client plugin.
 - Configure `group`, `output`, `infinite`, `resolver`, and `macros` as in other Kubb v5 query plugins.
 

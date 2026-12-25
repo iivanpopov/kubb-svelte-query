@@ -16,11 +16,9 @@ export const CLIENT_REQUEST_CONFIG_TYPE_NAME = "ClientRequestConfig"
 
 const JS_IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/
 
-export function buildClientRequestConfigAlias(): string {
-  return buildClientOptionType()
-}
+export const buildClientRequestConfigAlias = (): string => buildClientOptionType()
 
-export function buildMutationConfigType(node: ast.OperationNode): string {
+export const buildMutationConfigType = (node: ast.OperationNode): string => {
   if (ast.http.getRequestGroups(node).hasContentTypeChoice) {
     return `Omit<${CLIENT_REQUEST_CONFIG_TYPE_NAME}, 'contentType'>`
   }
@@ -32,29 +30,26 @@ export function buildMutationConfigType(node: ast.OperationNode): string {
     response.isMultipleContentTypes ? `response?: ${response.contentTypeUnion}` : null,
   ].filter(Boolean)
 
-  return members.length
+  return members.length > 0
     ? `${CLIENT_REQUEST_CONFIG_TYPE_NAME} & { contentType?: { ${members.join("; ")} } }`
     : CLIENT_REQUEST_CONFIG_TYPE_NAME
 }
 
-export function hasRequestParams(node: ast.OperationNode): boolean {
+export const hasRequestParams = (node: ast.OperationNode): boolean => {
   const groups = ast.http.getRequestGroups(node)
   return requestGroupOrder.some((key) => groups[key])
 }
 
-export function resolveParamsVarName(clientName: string): string {
-  return clientName === "params" ? "request" : "params"
-}
+export const resolveParamsVarName = (clientName: string): string =>
+  clientName === "params" ? "request" : "params"
 
-export function resolveQueryKeySegments(
+export const resolveQueryKeySegments = (
   node: ast.OperationNode,
   transformer: KeyTransformer | null | undefined,
   variant: KeyVariant,
-): Array<unknown> {
-  return (transformer ?? queryKeyTransformer)({ node, casing: "camelcase", variant })
-}
+): unknown[] => (transformer ?? queryKeyTransformer)({ node, casing: "camelcase", variant })
 
-export type QueryKeyBinding = {
+export interface QueryKeyBinding {
   usedGroups: Array<(typeof queryKeyGroupOrder)[number]>
   param: FunctionParameterNode | null
 }
@@ -66,13 +61,13 @@ export type QueryKeyBinding = {
  * - Avoids redundant `Omit<Options, 'headers'>` wrappers unless a required group is excluded or
  *   `headers` itself is required on the operation.
  */
-export function resolveQueryKeyBinding(
+export const resolveQueryKeyBinding = (
   node: ast.OperationNode,
   tsResolver: ResolverTs,
-  keys: ReadonlyArray<unknown>,
-): QueryKeyBinding {
+  keys: readonly unknown[],
+): QueryKeyBinding => {
   const groups = ast.http.getRequestGroups(node)
-  const strippedKeys = keys.join(" ").replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "")
+  const strippedKeys = keys.join(" ").replaceAll(/(["'`])(?:\\.|(?!\1).)*\1/g, "")
   const usedGroups = queryKeyGroupOrder.filter(
     (key) => groups[key] && new RegExp(`(?<!\\.)\\b${key}\\b(?!\\s*:)`).test(strippedKeys),
   )
@@ -108,11 +103,11 @@ export function resolveQueryKeyBinding(
   }
 }
 
-export function buildParamsParam(
+export const buildParamsParam = (
   node: ast.OperationNode,
   tsResolver: ResolverTs,
   name: string,
-): FunctionParameterNode | null {
+): FunctionParameterNode | null => {
   if (!hasRequestParams(node)) return null
   const groups = ast.http.getRequestGroups(node)
   return createFunctionParameter({
@@ -123,14 +118,10 @@ export function buildParamsParam(
   })
 }
 
-export function formatPropertyKey(key: string): string {
-  return JS_IDENTIFIER_RE.test(key) ? key : JSON.stringify(key)
-}
+export const formatPropertyKey = (key: string): string =>
+  JS_IDENTIFIER_RE.test(key) ? key : JSON.stringify(key)
 
-export function formatNestedAccessor(
-  param: string | Array<string>,
-  accessor: string,
-): string | null {
+export const formatNestedAccessor = (param: string | string[], accessor: string): string | null => {
   const parts = Array.isArray(param) ? param : param.split(".")
   if (parts.length === 0 || (parts.length === 1 && parts[0] === "")) return null
   return `${accessor}${parts
@@ -138,7 +129,7 @@ export function formatNestedAccessor(
     .join("")}`
 }
 
-export type ClientCallExprOptions = {
+export interface ClientCallExprOptions {
   clientName: string
   paramsName?: string | null
   signal?: boolean
@@ -147,14 +138,14 @@ export type ClientCallExprOptions = {
   returnType?: ReturnTypeOption
 }
 
-export function buildClientCallExpr({
+export const buildClientCallExpr = ({
   clientName,
   paramsName,
   signal = false,
   pageParam,
   clientReturnType = "full",
   returnType = "data",
-}: ClientCallExprOptions): { isAsync: boolean; expr: string } {
+}: ClientCallExprOptions): { isAsync: boolean; expr: string } => {
   const args = [
     signal ? "signal" : null,
     "...config",
@@ -176,16 +167,14 @@ export function buildClientCallExpr({
   return { isAsync: false, expr: `${call}.unwrap()` }
 }
 
-export function resolveFullResultAliasName(
+export const resolveFullResultAliasName = (
   node: ast.OperationNode,
   tsResolver: ResolverTs,
-): string {
-  return tsResolver.name(`${node.operationId} Result`)
-}
+): string => tsResolver.name(`${node.operationId} Result`)
 
-export function serializeInitialPageParam(
+export const serializeInitialPageParam = (
   initialPageParam: InfiniteConfig["initialPageParam"],
-): string {
+): string => {
   if (initialPageParam === undefined) return "0"
   if (
     typeof initialPageParam === "number" ||

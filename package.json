@@ -1,7 +1,7 @@
 {
   "name": "@iivanpopov/kubb-svelte-query",
-  "version": "0.1.1",
-  "description": "Kubb v5 plugin for generating @tanstack/svelte-query v6 options, keys, and Svelte 5 runes hooks",
+  "version": "0.2.0",
+  "description": "Kubb v5 plugin for generating @tanstack/svelte-query v6 options and query keys",
   "keywords": [
     "codegen",
     "kubb",
@@ -52,6 +52,7 @@
   "devDependencies": {
     "@iivanpopov/lefthook": "^0.1.0",
     "@iivanpopov/oxfmt": "^0.1.0",
+    "@iivanpopov/oxlint": "^0.1.2",
     "@kubb/adapter-oas": "^5.42.0",
     "@kubb/plugin-client": "^6.9.2",
     "@kubb/plugin-fetch": "^6.9.2",

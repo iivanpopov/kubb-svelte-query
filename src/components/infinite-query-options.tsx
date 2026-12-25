@@ -39,7 +39,7 @@ export type InfiniteQueryOptionsProps = {
 
 const declarationPrinter = functionPrinter({ mode: "declaration" })
 
-export function InfiniteQueryOptions({
+export const InfiniteQueryOptions = ({
   name,
   clientName,
   queryKeyName,
@@ -59,7 +59,7 @@ export function InfiniteQueryOptions({
   clientReturnType,
   returnType,
   typedHeaders,
-}: InfiniteQueryOptionsProps): KubbReactNode {
+}: InfiniteQueryOptionsProps): KubbReactNode => {
   const { TData: resolvedTData, TError } = buildResponseTypes(node, tsResolver, {
     returnType,
     typedHeaders,
@@ -105,10 +105,12 @@ export function InfiniteQueryOptions({
     typeof getNextPageParam === "function" ? getNextPageParam.toString() : getNextPageParam
   const getNextPageParamExpr = (() => {
     if (serializedGetNextPageParam) return `getNextPageParam: ${serializedGetNextPageParam}`
-    if (nextParam)
+    if (nextParam) {
       return `getNextPageParam: (lastPage) => ${formatNestedAccessor(nextParam, `lastPage${dataSuffix}`)}`
-    if (cursorParam)
+    }
+    if (cursorParam) {
       return `getNextPageParam: (lastPage) => lastPage${dataSuffix}[${text.quote(cursorParam)}]`
+    }
     return `getNextPageParam: (lastPage, _allPages, lastPageParam) => Array.isArray(lastPage${dataSuffix}) && lastPage${dataSuffix}.length === 0 ? undefined : lastPageParam + 1`
   })()
 
@@ -118,12 +120,15 @@ export function InfiniteQueryOptions({
       : getPreviousPageParam
   const defaultPreviousThreshold = hasExplicitInitialPageParam ? initialPageParamLiteral : "1"
   const getPreviousPageParamExpr = (() => {
-    if (serializedGetPreviousPageParam)
+    if (serializedGetPreviousPageParam) {
       return `getPreviousPageParam: ${serializedGetPreviousPageParam}`
-    if (previousParam)
+    }
+    if (previousParam) {
       return `getPreviousPageParam: (firstPage) => ${formatNestedAccessor(previousParam, `firstPage${dataSuffix}`)}`
-    if (cursorParam)
+    }
+    if (cursorParam) {
       return `getPreviousPageParam: (firstPage) => firstPage${dataSuffix}[${text.quote(cursorParam)}]`
+    }
     if (serializedGetNextPageParam || nextParam) return null
     return `getPreviousPageParam: (_firstPage, _allPages, firstPageParam) => firstPageParam <= ${defaultPreviousThreshold} ? undefined : firstPageParam - 1`
   })()

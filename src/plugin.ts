@@ -11,7 +11,7 @@ import { pluginTsName } from "@kubb/plugin-ts"
 
 import type { PluginSvelteQuery, ResolverSvelteQuery } from "./types.ts"
 import { version } from "../package.json"
-import { resolverSvelteQuery } from "./resolvers/resolverSvelteQuery.ts"
+import { resolverSvelteQuery } from "./resolvers/resolver-svelte-query.ts"
 import { infiniteQueryOperation, mutationOperation, queryOperation } from "./templates"
 
 /**
@@ -21,9 +21,8 @@ import { infiniteQueryOperation, mutationOperation, queryOperation } from "./tem
 export const pluginSvelteQueryName = "plugin-svelte-query" satisfies PluginSvelteQuery["name"]
 
 /**
- * Generates one TanStack Query hook per OpenAPI operation for Svelte 5 (`@tanstack/svelte-query`
- * v6). Queries become `createFoo` (and optionally `createFooInfinite`). Mutations become
- * `createFoo` as well.
+ * Generates `@tanstack/svelte-query` v6 `queryOptions`, `infiniteQueryOptions`, `mutationOptions`,
+ * `queryKey`, and `mutationKey` helpers for each OpenAPI operation.
  */
 export const pluginSvelteQuery = defineExtension<PluginSvelteQuery>({
   kind: "plugin",
@@ -45,7 +44,6 @@ export const pluginSvelteQuery = defineExtension<PluginSvelteQuery>({
       query = {},
       mutationKey = mutationKeyTransformer,
       queryKey = queryKeyTransformer,
-      hooks = false,
       client,
       returnType = "data",
       resolver: userResolver,
@@ -76,7 +74,6 @@ export const pluginSvelteQuery = defineExtension<PluginSvelteQuery>({
       mutationKey,
       mutation: resolveMutationConfig(mutation, { importPath: "@tanstack/svelte-query" }),
       infinite: resolveInfiniteConfig(infinite),
-      hooks,
       group: group ?? null,
       exclude,
       include,

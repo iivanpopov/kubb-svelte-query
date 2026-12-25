@@ -11,30 +11,24 @@ import type { PluginType, Resolver, ResolverInput } from "@kubb/kit"
 
 export type { InfiniteConfig, KeyTransformer, Transformer } from "@internals/tanstack-query"
 
-/** Resolver for Svelte Query that provides naming methods for hook functions (`create*`). */
+/** Resolver for Svelte Query that provides naming methods for option and key helpers. */
 export type ResolverSvelteQuery = Resolver & {
-  /** Names for a query operation: its `createQuery` hook, key helpers, and options helper. */
+  /** Names for a query operation: its key helpers and options helper. */
   query: {
-    name(node: ast.OperationNode): string
-    keyName(node: ast.OperationNode): string
-    keyTypeName(node: ast.OperationNode): string
-    optionsName(node: ast.OperationNode): string
+    keyName: (node: ast.OperationNode) => string
+    keyTypeName: (node: ast.OperationNode) => string
+    optionsName: (node: ast.OperationNode) => string
   }
-  /**
-   * Names for an infinite query operation: its `createInfiniteQuery` hook, key helpers, and options
-   * helper.
-   */
+  /** Names for an infinite query operation: its key helpers and options helper. */
   infiniteQuery: {
-    name(node: ast.OperationNode): string
-    keyName(node: ast.OperationNode): string
-    keyTypeName(node: ast.OperationNode): string
-    optionsName(node: ast.OperationNode): string
+    keyName: (node: ast.OperationNode) => string
+    keyTypeName: (node: ast.OperationNode) => string
+    optionsName: (node: ast.OperationNode) => string
   }
-  /** Names for a mutation operation: its `createMutation` hook, options helper, and key helper. */
+  /** Names for a mutation operation: its options helper and key helper. */
   mutation: {
-    name(node: ast.OperationNode): string
-    optionsName(node: ast.OperationNode): string
-    keyName(node: ast.OperationNode): string
+    optionsName: (node: ast.OperationNode) => string
+    keyName: (node: ast.OperationNode) => string
   }
 }
 
@@ -50,14 +44,7 @@ export type PluginSvelteQueryOptions = PluginOptions<PluginSvelteQueryResolvedOp
   mutationKey?: MutationKeyTransformer
   mutation?: Partial<MutationConfig> | false
   resolver?: ResolverInput<ResolverSvelteQuery>
-  /**
-   * Set to `true` to also generate `create*` hook functions. By default only the `queryOptions`,
-   * `mutationOptions`, `queryKey`, and `mutationKey` helpers are emitted.
-   *
-   * @default false
-   */
-  hooks?: boolean
-  macros?: Array<ast.Macro>
+  macros?: ast.Macro[]
 }
 
 export type PluginSvelteQueryResolvedOptions =
@@ -69,7 +56,6 @@ export type PluginSvelteQueryResolvedOptions =
     query: NonNullable<Required<QueryConfig>> | false
     mutationKey: MutationKeyTransformer | null
     mutation: NonNullable<Required<MutationConfig>> | false
-    hooks: boolean
     resolver: ResolverSvelteQuery
   }
 
@@ -81,6 +67,7 @@ export type PluginSvelteQuery = PluginType<
 >
 
 declare global {
+  // oxlint-disable-next-line typescript/no-namespace -- Kubb augments the global Kubb.PluginRegistry namespace
   namespace Kubb {
     interface PluginRegistry {
       "plugin-svelte-query": PluginSvelteQuery

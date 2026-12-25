@@ -7,7 +7,7 @@ import { Function, Type } from "@kubb/renderer-jsx"
 
 import { resolveQueryKeyBinding, resolveQueryKeySegments } from "./shared.ts"
 
-export type QueryKeyProps = {
+export interface QueryKeyProps {
   name: string
   typeName: string
   node: ast.OperationNode
@@ -19,7 +19,7 @@ export type QueryKeyProps = {
 
 const declarationPrinter = functionPrinter({ mode: "declaration" })
 
-export function QueryKey({
+export const QueryKey = ({
   name,
   typeName,
   node,
@@ -27,7 +27,7 @@ export function QueryKey({
   transformer,
   variant = "query",
   exportType,
-}: QueryKeyProps): KubbReactNode {
+}: QueryKeyProps): KubbReactNode => {
   const keys = resolveQueryKeySegments(node, transformer, variant)
   const { param } = resolveQueryKeyBinding(node, tsResolver, keys)
   const paramsNode = createFunctionParameters({ params: param ? [param] : [] })

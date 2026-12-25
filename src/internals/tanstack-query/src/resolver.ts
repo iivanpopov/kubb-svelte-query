@@ -27,8 +27,10 @@ export type HookFileNameOptions = {
 }
 
 export function hookFileName({ resolver, node, variant = '', prefix }: HookFileNameOptions): string {
-  const resolvedPrefix = prefix ?? (resolver.pluginName === 'plugin-svelte-query' ? 'create' : 'use')
-  const name = `${resolvedPrefix}${casing.capitalize(ensureValidVarName(casing.camel(node.operationId)))}${variant === 'mutation' ? '' : variant}`
+  const resolvedPrefix = prefix ?? (resolver.pluginName === 'plugin-svelte-query' ? '' : 'use')
+  const camelName = ensureValidVarName(casing.camel(node.operationId))
+  const suffix = variant === 'mutation' ? '' : variant
+  const name = resolvedPrefix ? `${resolvedPrefix}${casing.capitalize(camelName)}${suffix}` : `${camelName}${suffix}`
   return resolver.resolveName({ key: operationKey(node, 'hookFile', variant), name, scope: 'file' })
 }
 

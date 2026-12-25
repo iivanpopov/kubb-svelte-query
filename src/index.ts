@@ -1,5 +1,5 @@
 export { default, pluginSvelteQuery, pluginSvelteQueryName } from "./plugin.ts"
-export { resolverSvelteQuery } from "./resolvers/resolverSvelteQuery.ts"
+export { resolverSvelteQuery } from "./resolvers/resolver-svelte-query.ts"
 export {
   definePageParam,
   mutationKeyTransformer,

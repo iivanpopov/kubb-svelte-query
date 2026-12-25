@@ -2,6 +2,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { oxfmt } from "@iivanpopov/oxfmt"
+import { oxlint } from "@iivanpopov/oxlint"
 import { defineConfig } from "vite-plus"
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
@@ -49,30 +50,18 @@ export default defineConfig({
   fmt: oxfmt({
     ignorePatterns: ["src/internals/**"],
   }),
-  lint: {
-    plugins: ["oxc", "typescript", "unicorn", "import"],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    ignorePatterns: ["dist/**", "src/internals/**"],
-    options: {
-      typeAware: true,
-      typeCheck: true,
-    },
-    categories: {
-      correctness: "error",
-    },
-    rules: {
-      "vite-plus/prefer-vite-plus-imports": "error",
-      "typescript/no-empty-object-type": "error",
-      "typescript/no-explicit-any": "error",
-      "typescript/consistent-type-imports": [
-        "error",
-        { prefer: "type-imports", fixStyle: "separate-type-imports" },
-      ],
-      "typescript/consistent-type-exports": [
-        "error",
-        { fixMixedExportsWithInlineTypeSpecifier: false },
-      ],
-      "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
-    },
-  },
+  lint: oxlint({
+    vitePlus: true,
+    vitest: true,
+    node: true,
+    ignorePatterns: ["src/internals/**"],
+    overrides: [
+      {
+        files: ["src/index.ts", "src/plugin.ts"],
+        rules: {
+          "import/no-default-export": "off",
+        },
+      },
+    ],
+  }),
 })

@@ -10,9 +10,8 @@ import { defineTemplate } from "@kubb/kit"
 import { File, Type } from "@kubb/renderer-jsx"
 
 import type { PluginSvelteQuery } from "../types"
-import { Query } from "../components/Query.tsx"
-import { QueryKey } from "../components/QueryKey.tsx"
-import { QueryOptions } from "../components/QueryOptions.tsx"
+import { QueryKey } from "../components/query-key.tsx"
+import { QueryOptions } from "../components/query-options.tsx"
 import {
   buildClientRequestConfigAlias,
   CLIENT_REQUEST_CONFIG_TYPE_NAME,
@@ -20,14 +19,14 @@ import {
 } from "../components/shared.ts"
 
 /**
- * Built-in template for `createQuery` hooks. Emits one `createFoo` hook per GET and QUERY operation
- * (configurable via `query.methods`) plus the matching `fooQueryKey` / `fooQueryOptions` helpers.
+ * Built-in template for query helpers. Emits `fooQueryKey` and `fooQueryOptions` per GET and QUERY
+ * operation (configurable via `query.methods`).
  */
 export const queryOperation = defineTemplate<PluginSvelteQuery>({
   kind: ast.node.kinds.operation,
   render(node, ctx) {
     if (!ast.http.isOperation(node)) return null
-    const { query, mutation, client, hooks } = ctx.options
+    const { query, mutation, client } = ctx.options
 
     const { isQuery, isMutation } = classifyOperation(node, { query, mutation })
 
@@ -38,7 +37,6 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
     const contractOp = resolveClientOperation({ node, pluginName: client.pluginName })
     if (!contractOp) return null
 
-    const queryName = ctx.resolver.query.name(node)
     const queryOptionsName = ctx.resolver.query.optionsName(node)
     const queryKeyName = ctx.resolver.query.keyName(node)
     const queryKeyTypeName = ctx.resolver.query.keyTypeName(node)
@@ -89,31 +87,6 @@ export const queryOperation = defineTemplate<PluginSvelteQuery>({
           returnType={hook.returnType}
           typedHeaders={hook.contractOp.typedHeaders}
         />
-
-        {query && hooks && (
-          <>
-            <File.Import
-              names={[
-                { name: "createQuery", space: "value" },
-                { name: "Accessor", space: "type" },
-                { name: "QueryKey", space: "type" },
-                { name: "QueryClient", space: "type" },
-                { name: "CreateQueryOptions", space: "type" },
-              ]}
-              path={importPath}
-            />
-            <Query
-              name={queryName}
-              queryOptionsName={queryOptionsName}
-              queryKeyTypeName={queryKeyTypeName}
-              node={node}
-              tsResolver={tsResolver}
-              dataType={resultAlias}
-              returnType={hook.returnType}
-              typedHeaders={hook.contractOp.typedHeaders}
-            />
-          </>
-        )}
       </HookFile>
     )
   },

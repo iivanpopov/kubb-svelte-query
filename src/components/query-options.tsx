@@ -28,7 +28,7 @@ export type QueryOptionsProps = {
 
 const declarationPrinter = functionPrinter({ mode: "declaration" })
 
-export function QueryOptions({
+export const QueryOptions = ({
   name,
   clientName,
   node,
@@ -40,7 +40,7 @@ export function QueryOptions({
   clientReturnType,
   returnType,
   typedHeaders,
-}: QueryOptionsProps): KubbReactNode {
+}: QueryOptionsProps): KubbReactNode => {
   const { TData: resolvedTData, TError } = buildResponseTypes(node, tsResolver, {
     returnType,
     typedHeaders,
