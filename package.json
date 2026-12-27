@@ -11,6 +11,10 @@
     "svelte-query",
     "tanstack-query"
   ],
+  "homepage": "https://github.com/iivanpopov/kubb-svelte-query#readme",
+  "bugs": {
+    "url": "https://github.com/iivanpopov/kubb-svelte-query/issues"
+  },
   "license": "ISC",
   "author": "Ivan Popov <iivanpopov@proton.me>",
   "repository": {
